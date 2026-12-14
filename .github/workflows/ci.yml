@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint, build, test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+      - run: npm run scan:secrets
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+
+  e2e:
+    name: End-to-end, accessibility and responsive tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
+
+  action:
+    name: GitHub Action smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the local fixture site
+        run: |
+          npx tsx test/fixtures/serve.ts 4010 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:4010/good > /dev/null && break; sleep 1; done
+      - name: Run the action against the fixture site
+        id: audit
+        uses: ./
+        with:
+          url: http://127.0.0.1:4010/good
+          public-only: 'false'
+          lighthouse: 'off'
+          fail-on: critical
+          upload-artifact: 'false'
+      - name: Check outputs
+        env:
+          SCORE: ${{ steps.audit.outputs.overall-score }}
+          CODE: ${{ steps.audit.outputs.exit-code }}
+        run: |
+          echo "score=$SCORE exit=$CODE"
+          test -n "$SCORE"
+          test "$CODE" = "0"
+          test -s opensite-audit-report/report.html

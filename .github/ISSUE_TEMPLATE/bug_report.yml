@@ -1,0 +1,45 @@
+name: Bug report
+description: Something does not work, or a check reports a wrong result.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do **not** report security vulnerabilities here; see SECURITY.md.
+        Remove tokens, cookies and private URLs from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: rule
+    attributes:
+      label: Rule id (for wrong results)
+      placeholder: security/hsts
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: A public URL, or a minimal HTML snippet / response headers that trigger the problem, and the command you ran.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OpenSite Audit version
+      placeholder: "0.1.0 (opensite-audit --version)"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "Node 22.19, Ubuntu 24.04, CLI / dashboard / GitHub Action"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      render: shell

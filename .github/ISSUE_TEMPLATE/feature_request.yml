@@ -1,0 +1,24 @@
+name: Feature or new check
+description: Suggest an improvement or a new audit rule.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For a new rule, describe what it checks, how it decides pass/fail, its severity, and a reference (spec, MDN, WCAG, OWASP).
+    validations:
+      required: true
+  - type: checkboxes
+    id: passive
+    attributes:
+      label: Scope
+      options:
+        - label: The check is passive (it only reads public responses and makes no state-changing or intrusive requests).
+          required: true

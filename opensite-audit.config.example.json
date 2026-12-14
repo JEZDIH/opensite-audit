@@ -1,0 +1,16 @@
+{
+  "categories": ["security", "performance", "seo", "accessibility"],
+  "timeoutMs": 15000,
+  "maxLinks": 50,
+  "lighthouse": "auto",
+  "formFactor": "mobile",
+  "rules": {
+    "security/coop": "off",
+    "seo/hreflang": "off",
+    "security/hsts": "critical"
+  },
+  "thresholds": {
+    "failOn": "high",
+    "minScore": 70
+  }
+}

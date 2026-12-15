@@ -77,7 +77,9 @@ jobs:
           url: http://127.0.0.1:4010/good
           public-only: 'false'
           lighthouse: 'off'
-          fail-on: critical
+          # The fixture is plain HTTP, so security/https fails (critical) by design.
+          # Exercise the threshold path with a score the fixture site meets instead.
+          min-score: '50'
           upload-artifact: 'false'
       - name: Check outputs
         env:

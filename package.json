@@ -62,7 +62,7 @@
     "check": "npm run typecheck && npm run lint && npm run build && npm test"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.21.0",
+    "@anthropic-ai/sdk": "^1.23.0",
     "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",
